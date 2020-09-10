@@ -336,9 +336,22 @@ srv/version/project.manifest
     assetsManagerEx:update()
 
 使用注意
-storagePath路径一旦确认不能更换否则会造成多版本混乱
-assetsManagerEx:retain()缺失会造成下载失败
-如果文件是只读的，会造成更新失败。
-客户端获取当前本地版本
-local localManifest = assetsManagerEx:getLocalManifest()
-local version = localManifest:getVersion()
+    storagePath路径一旦确认不能更换否则会造成多版本混乱
+    assetsManagerEx:retain()缺失会造成下载失败
+    如果文件是只读的，会造成更新失败。
+    客户端获取当前本地版本
+    local localManifest = assetsManagerEx:getLocalManifest()
+    local version = localManifest:getVersion()
+
+热更新中涉及的几个目录
+    有缓存目录，一般是 writepath + "/update/"
+    有临时目录 一般是 writepath + "/update_temp/"
+    有本地目录 一般是app内部目录。 android 就是在 assets目录下
+
+    热更新启动。 会读 app 内部中记录的版本 【先缓存目录找。找不到再到app内部找】
+    热更新资源更新时会把下载下的资源放到临时目录。更新完毕，会把这个目录下文件copy到 缓存目录，然后再删除临时目录。
+
+    本地目录中的版本大于等于缓存目录中的版本 会删除整个缓存目录
+    如果缓存的版本 比 本地的版本大, 会把缓存的版本当作 本地版本。 然后和远程的做比较
+    如果本地版本 大于等于远程版本 会删除整个临时目录。【如果有缓存版本，这里的本地版本就是缓存版本缓存目录千万不要放 热更新无关的东西，比如数据存储，截图图片，头像缓存等
+    很容易导致 整个目录删除， 也就是说没有记录在project.manifest 中的文件也会被删除。 目前引擎做法，直接删除 简单粗暴。 得使用的时候小心一点就是了
